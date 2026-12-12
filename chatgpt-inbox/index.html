@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>指示メモ | ChatGPT</title>
+<style>
+:root{color-scheme:light dark;--bg:#f1f5f9;--panel:#fff;--fg:#172335;--muted:#526275;--line:#d1dbe6;--primary:#155e75;--on:#fff;--soft:#e8f4f7;--warning:#8a4b13;--warnbg:#fff6e6;--error:#a4262c;--ok:#14643f}
+@media(prefers-color-scheme:dark){:root{--bg:#101821;--panel:#172330;--fg:#e7edf4;--muted:#afbdca;--line:#3a4a59;--primary:#82d4e9;--on:#10222a;--soft:#1b3540;--warning:#ffce8f;--warnbg:#392b1c;--error:#ffb1b1;--ok:#a6e5be}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:900px;margin:auto;padding:24px 16px 48px}
+header{margin:0 0 20px}
+.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.12em;color:var(--primary)}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.25;margin:.35rem 0}
+h2{font-size:1.12rem;margin:0 0 8px}
+p{margin:.5rem 0}
+.sub,.muted{color:var(--muted);font-size:.9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.warn{border-radius:12px;background:var(--warnbg);color:var(--warning);padding:12px 14px;font-size:.88rem;margin:12px 0}
+textarea,input[type=password]{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:12px}
+textarea{min-height:clamp(270px,45vh,500px);resize:vertical;line-height:1.6;tab-size:4}
+textarea:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:.85rem;margin:8px 0}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:.9rem;margin:16px 0}
+.check input{width:19px;height:19px;margin:3px 0;flex:none;accent-color:var(--primary)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:45px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel);color:var(--fg);font:inherit;font-weight:650;text-decoration:none;text-align:center;cursor:pointer}
+.primary{background:var(--primary);color:var(--on);border-color:var(--primary)}
+button:disabled,.button[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+a{color:var(--primary);overflow-wrap:anywhere}
+.status{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;background:var(--soft);padding:10px 12px;min-height:48px;margin-top:12px;font-size:.91rem}
+.status.error{color:var(--error)}
+.status.success{color:var(--ok)}
+details summary{cursor:pointer;font-weight:700}
+code{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.88em}
+.steps{padding-left:1.4rem;margin:8px 0}
+.command{background:var(--soft);border-radius:9px;padding:12px;overflow-wrap:anywhere;font-size:.94rem}
+#resultLink[hidden]{display:none}
+@media(max-width:540px){main{padding:18px 12px 36px}.card{padding:14px}.actions>button,.actions>.button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">PERSONAL TEXT INBOX</div><h1>ChatGPTへの指示メモ</h1><p class="sub">スマートフォン・PCで入力し、非公開のGitHubにUTF-8のテキストとして保存します。</p></header>
+<div class="warn"><strong>利用上の注意</strong>：この入力ページ自体は公開です。会社が外部送信を認めた内容または個人用の内容だけを入力してください。社内ソースコード、顧客情報、認証情報、機密情報は入力しないでください。職場の規則で外部サービスが禁止されている場合は使用しないでください。</div>
+<section class="card" aria-labelledby="editor-title">
+<h2 id="editor-title">1. 指示内容を入力</h2>
+<label for="body" class="muted">本文（改行・日本語・コードの書式をそのまま入力できます）</label>
+<textarea id="body" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：個人学習用のVB.NETサンプルについて、処理の流れを説明してください。"></textarea>
+<div class="meta"><span id="count">0 文字 / 0 B</span><span>入力欄に文字数制限なし・自動保存なし</span></div>
+<label class="check"><input type="checkbox" id="allowed"><span>個人用または外部送信が許可された内容であり、機密情報・認証情報は含まれていません。</span></label>
+<div class="actions"><button id="copyBody" class="primary" type="button">本文をコピー</button><button id="download" type="button">テキストを保存（.txt）</button><button id="clear" type="button">入力を消す</button></div>
+<p class="muted">テキスト保存は端末へのダウンロードです。GitHubへの保存は下の操作が必要です。共有・管理端末にファイルを残さないよう注意してください。</p>
+<div id="status" class="status" role="status" aria-live="polite">本文を入力してください。まだGitHubには送信されていません。</div>
+<a id="resultLink" target="_blank" rel="noopener noreferrer" hidden>保存したファイルを開く</a>
+</section>
+<section class="card" aria-labelledby="manual-title">
+<h2 id="manual-title">2. GitHubに保存（通常のログイン方式）</h2>
+<p>保存先：<code>taisuke942/chatgpt-inbox / main / latest.txt</code></p>
+<ol class="steps"><li>上の「本文をコピー」を押します。</li><li>下の「GitHubの編集画面を開く」を押し、GitHubにログインします。保存先が <strong>Private（非公開）</strong> であることを確認してください。</li><li>既存の本文をすべて選択して貼り替え、「Commit changes」を押します。</li></ol>
+<div class="actions"><a id="editLink" class="button primary" href="https://github.com/taisuke942/chatgpt-inbox/edit/main/latest.txt" target="_blank" rel="noopener noreferrer">GitHubの編集画面を開く</a><a class="button" href="https://github.com/taisuke942/chatgpt-inbox" target="_blank" rel="noopener noreferrer">保存先リポジトリを確認</a></div>
+<p class="muted">初回のみ、非公開リポジトリを作成し、<code>latest.txt</code> を用意してください。まだファイルがない場合は <a href="https://github.com/taisuke942/chatgpt-inbox/new/main" target="_blank" rel="noopener noreferrer">新規ファイル画面</a> でファイル名を latest.txt にします。職場では個人アカウントの利用も許可されている場合に限り、この方式を使用してください。</p>
+<p class="muted">保存は毎回 latest.txt を更新します。過去の内容はGitのコミット履歴に残るため、機密情報を誤って保存すると上書きしても消えません。</p>
+</section>
+<section class="card" aria-labelledby="api-title">
+<details id="directDetails">
+<summary id="api-title">オプション：個人端末から直接保存（GitHub API）</summary>
+<p>自分の管理するPC・スマートフォン専用です。職場・共用端末ではトークンを入力しないでください。</p>
+<p class="muted"><a href="https://github.com/settings/personal-access-tokens/new?name=ChatGPT%20Inbox&amp;target_name=taisuke942&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">Fine-grained token の作成画面</a>で、対象リポジトリを <strong>chatgpt-inbox のみ</strong>、権限を Contents: Read and write、短い有効期限に設定します。トークンはパスワードと同様に扱ってください。</p>
+<label for="token">Fine-grained personal access token</label>
+<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+<p class="muted">トークンはこのページに埋め込まず、ブラウザストレージにも保存しません。送信操作時に入力欄から消去し、GitHub公式APIへの認証だけに使用します。</p>
+<div class="actions"><button id="save" class="primary" type="button">GitHubへ直接保存</button></div>
+<p class="muted">非公開・所有者・リポジトリ名を確認してから保存します。直接保存は1回1 MiB以下（日本語中心なら約35万文字）です。それ以上の文章は分けて保存してください。長文はChatGPT側でも分割読込が必要になる場合があります。</p>
+</details>
+</section>
+<section class="card" aria-labelledby="ask-title">
+<h2 id="ask-title">3. ChatGPTに読み込ませる</h2>
+<p>保存後、ChatGPTにログインした端末から次の指示を送ってください。</p>
+<div class="command" id="command">GitHubの taisuke942/chatgpt-inbox の main ブランチにある latest.txt を読み、記載された指示内容を確認して対応してください。</div>
+<div class="actions"><button id="copyCommand" type="button">ChatGPTへの指示文をコピー</button><a class="button" href="https://github.com/taisuke942/chatgpt-inbox/blob/main/latest.txt" target="_blank" rel="noopener noreferrer">latest.txtを確認</a></div>
+<div id="commandStatus" class="muted" role="status" aria-live="polite"></div>
+<p class="muted">ChatGPTへの送信は自動ではありません。非公開ファイルを読むにはChatGPTのGitHub連携に対象リポジトリへのアクセス権が必要です。</p>
+</section>
+<section class="card"><details><summary>初回設定（個人端末で1回）</summary><ol class="steps"><li><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">GitHubで新しいリポジトリを作成</a>します。Repository name は <code>chatgpt-inbox</code>、Visibility は <strong>Private</strong>、Add README はオンにしてください。</li><li>既定のブランチが main であることを確認します。</li><li>リポジトリの Add file → Create new file で <code>latest.txt</code> を作成し、個人用テスト文をコミットします。</li><li>ChatGPTのGitHub連携でこの非公開リポジトリへのアクセスを許可します。GitHub Pagesは保存先で有効にしないでください。</li></ol></details></section>
+<noscript><p class="warn">JavaScriptを有効にするとコピー・ダウンロード・直接保存を使用できます。無効な場合はGitHubの編集画面を直接開いてください。</p></noscript>
+<footer class="muted">v1.0 · 入力ページと保存リポジトリを分離 · 自動送信・外部ライブラリなし</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const body = $("body"), tokenInput = $("token"), allowed = $("allowed");
+const status = $("status"), resultLink = $("resultLink");
+const repo = "taisuke942/chatgpt-inbox", file = "latest.txt", branch = "main";
+const apiBase = "https://api.github.com/repos/" + repo;
+const fileUrl = "https://github.com/" + repo + "/blob/" + branch + "/" + file;
+const limit = 1024 * 1024;
+const encoder = new TextEncoder();
+let busy = false;
+function show(message,kind=""){status.textContent=message;status.className="status"+(kind?" "+kind:"");}
+function bytesLabel(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KiB":(n/1048576).toFixed(2)+" MiB";}
+function refresh(){const s=body.value;let chars=0;for(const c of s)chars++;$("count").textContent=chars.toLocaleString("ja-JP")+" 文字 / "+bytesLabel(encoder.encode(s).length);}
+function validate(){if(!body.value.trim()){show("本文を入力してください。","error");body.focus();return false;}if(!allowed.checked){show("外部送信の確認欄にチェックを入れてください。","error");allowed.focus();return false;}return true;}
+function setBusy(on){busy=on;body.readOnly=on;allowed.disabled=on;for(const id of ["save","copyBody","download","clear"])$(id).disabled=on;tokenInput.disabled=on;}
+async function copyText(s,field){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(s);return true;}}catch(_){}
+  const f=field||document.createElement("textarea");
+  if(!field){f.value=s;f.setAttribute("readonly","");f.style.position="fixed";f.style.opacity="0";document.body.appendChild(f);}
+  try{f.focus();f.select();f.setSelectionRange(0,s.length);return document.execCommand("copy");}catch(_){return false;}finally{if(!field)f.remove();}
+}
+body.addEventListener("input",()=>{refresh();resultLink.hidden=true;show("編集中です。GitHubにはまだ保存されていません。");});
+$("copyBody").addEventListener("click",async()=>{if(!validate())return;const ok=await copyText(body.value,body);show(ok?"本文をコピーしました。次にGitHubの編集画面で貼り付けてコミットしてください。":"自動コピーできませんでした。本文を選択して手動でコピーしてください。",ok?"success":"error");if(!ok){body.focus();body.select();}});
+$("download").addEventListener("click",()=>{if(!validate())return;const url=URL.createObjectURL(new Blob([body.value],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);show("端末へのテキストダウンロードを開始しました。GitHubにはまだ保存していません。");});
+$("clear").addEventListener("click",()=>{if(body.value&&!confirm("画面の入力内容を消しますか？ GitHub上の保存内容は変わりません。"))return;body.value="";allowed.checked=false;tokenInput.value="";resultLink.hidden=true;refresh();show("入力欄を空にしました。");body.focus();});
+$("editLink").addEventListener("click",e=>{if(busy||!validate()){e.preventDefault();return;}show("GitHubの編集画面を開きます。コミットが完了するまでは保存されません。");});
+$("copyCommand").addEventListener("click",async()=>{const ok=await copyText($("command").textContent.trim());$("commandStatus").textContent=ok?"指示文をコピーしました。ChatGPTのチャット欄に貼り付けてください。":"コピーできませんでした。上の指示文を選択してコピーしてください。";});
+function toBase64(bytes){let parts=[];for(let i=0;i<bytes.length;i+=0x8000)parts.push(String.fromCharCode(...bytes.subarray(i,i+0x8000)));return btoa(parts.join(""));}
+async function request(url,token,options={}){
+  const headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28",...(options.body?{"Content-Type":"application/json"}:{})};
+  return fetch(url,{...options,headers,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
+}
+function explain(code,step){if(code===401)return "トークンが無効または期限切れです。";if(code===403)return "アクセス権限またはGitHubの利用制限により拒否されました。対象リポジトリとContents権限を確認してください。";if(code===404)return step==="repository"?"保存先が存在しないか、トークンにアクセス権がありません。初回設定を確認してください。":"保存先ファイルまたはブランチにアクセスできません。";if(code===409||code===422)return "競合、ブランチ保護、または入力エラーです。GitHub上の状態を確認してから再試行してください。";if(code===429)return "APIの利用制限です。時間をおいてから操作してください。";return "GitHub API エラー（HTTP "+code+"）";}
+$("save").addEventListener("click",async()=>{
+  if(busy||!validate())return;
+  const value=body.value, bytes=encoder.encode(value);
+  if(bytes.length>limit){show("直接保存は1 MiB以下です。文章を分けて保存するか、通常のGitHub編集方式をご利用ください。","error");return;}
+  const token=tokenInput.value.trim();
+  if(!token.startsWith("github_pat_")){show("Fine-grained personal access token を入力してください。","error");tokenInput.focus();return;}
+  if(!confirm("非公開の chatgpt-inbox / latest.txt に現在の本文を保存します。以前の内容はGit履歴に残ります。実行しますか？"))return;
+  tokenInput.value="";setBusy(true);resultLink.hidden=true;
+  try{
+    show("保存先が非公開か確認しています…");
+    const rr=await request(apiBase,token);
+    if(!rr.ok)throw new Error(explain(rr.status,"repository"));
+    const meta=await rr.json();
+    if(meta.private!==true||String(meta.full_name).toLowerCase()!==repo.toLowerCase())throw new Error("保存先が指定の非公開リポジトリではありません。送信を中止しました。");
+    if(meta.default_branch!==branch)throw new Error("既定ブランチが main ではありません。初回設定を確認してください。");
+    const endpoint=apiBase+"/contents/"+file;
+    show("既存ファイルを確認しています…");
+    const existing=await request(endpoint+"?ref="+encodeURIComponent(branch),token);
+    let sha;
+    if(existing.ok){const info=await existing.json();if(info.type!=="file"||typeof info.sha!=="string")throw new Error("保存先が通常のファイルではありません。");sha=info.sha;}
+    else if(existing.status!==404)throw new Error(explain(existing.status,"file"));
+    const payload={message:"Update instruction memo",content:toBase64(bytes),branch,...(sha?{sha}:{})};
+    show("GitHubに保存しています…");
+    const saved=await request(endpoint,token,{method:"PUT",body:JSON.stringify(payload)});
+    if(!saved.ok)throw new Error(explain(saved.status,"save"));
+    const data=await saved.json();
+    if(!data.commit||!data.commit.sha)throw new Error("保存結果を確認できませんでした。GitHubでlatest.txtを確認してください。");
+    show("保存しました。ChatGPTへの指示文をコピーし、ChatGPTに貼り付けてください。","success");
+    resultLink.href=fileUrl;resultLink.hidden=false;
+  }catch(e){show((e instanceof Error?e.message:"保存に失敗しました。")+"\n入力は残しています。通信エラーの場合は再試行前にGitHub上のファイルを確認してください。","error");}
+  finally{setBusy(false);}
+});
+window.addEventListener("pagehide",()=>{tokenInput.value="";});
+refresh();
+</script>
+</body>
+</html>
